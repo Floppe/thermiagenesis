@@ -97,7 +97,6 @@ class ThermiaGenericNumber(NumberEntity):
         _LOGGER.info("Writing holding register %s value %s", self.kind, value)
         await self.coordinator._async_set_data(self.kind, value)
         _LOGGER.debug("Done writing")
-        self.async_schedule_update_ha_state()
 
     @property
     def native_unit_of_measurement(self):

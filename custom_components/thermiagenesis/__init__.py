@@ -109,11 +109,17 @@ class ThermiaGenesisDataUpdateCoordinator(DataUpdateCoordinator):
         return data
 
     async def _async_set_data(self, register, value):
-        """Set data via library."""
+        """Set data via library and immediately update coordinator data so all listeners reflect the change."""
         try:
             await self.thermia.async_set(register, value)
         except (ConnectionError) as error:
             raise UpdateFailed(error)
+        # Patch coordinator.data in-place and notify all listeners immediately,
+        # without waiting for the next scheduled poll.
+        if self.data is not None:
+            updated = dict(self.data)
+            updated[register] = value
+            self.async_set_updated_data(updated)
         return self.thermia.data
 
     def registerAttribute(self, attribute):
@@ -126,4 +132,4 @@ class ThermiaGenesisDataUpdateCoordinator(DataUpdateCoordinator):
             self.attributes[attribute] = True
 
     async def wantsRefresh(self, attribute):
-        await self.coordinator.async_request_refresh()
+        await self.async_request_refresh()

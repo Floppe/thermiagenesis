@@ -196,7 +196,7 @@ class ThermiaClimateSensor(ClimateEntity):
 
     async def async_set_hvac_mode(self, hvac_mode: str):
         """Set new target hvac mode."""
-        print(f"Set hvac mode {hvac_mode}")
+        _LOGGER.debug(f"Set hvac mode {hvac_mode}")
         if hvac_mode == HVACMode.OFF:
             await self.coordinator._async_set_data(self.meta[ATTR_ENABLED], False)
         if hvac_mode == HVACMode.AUTO:
@@ -235,8 +235,7 @@ class ThermiaClimateSensor(ClimateEntity):
 
     async def async_set_temperature(self, **kwargs):
         """Set new target temperature."""
-        print("Set temperature")
-        print(kwargs)
+        _LOGGER.debug("Set temperature %s", kwargs)
         writes = {}
         if ATTR_TARGET_TEMP_LOW in kwargs:
             writes[self.meta[ATTR_TARGET_TEMP_LOW]] = kwargs[ATTR_TARGET_TEMP_LOW]
@@ -245,5 +244,5 @@ class ThermiaClimateSensor(ClimateEntity):
         if ATTR_TEMPERATURE in kwargs:
             writes[self.meta[ATTR_TEMPERATURE]] = kwargs[ATTR_TEMPERATURE]
         for i, (reg, val) in enumerate(writes.items()):
-            print(f"Write {reg} value {val}")
+            _LOGGER.debug("Write %s value %s", reg, val)
             await self.coordinator._async_set_data(reg, val)
